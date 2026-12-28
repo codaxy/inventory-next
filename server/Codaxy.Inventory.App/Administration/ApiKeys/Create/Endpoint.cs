@@ -25,12 +25,25 @@ public static class Endpoint
     {
         var errors = MiniValidator.Errors(form);
         var today = Expiry.Today(clock);
+        var manager = (await access.CurrentAsync(cancellationToken))!;
 
         var scopes = (form.Scopes ?? []).Distinct().ToList();
         if (scopes.Count == 0)
             errors["scopes"] = ["Choose what the key may do."];
         else if (scopes.Except(ApiScopes.Keys).ToList() is { Count: > 0 } unknown)
             errors["scopes"] = [$"There is no scope {string.Join(", ", unknown)}."];
+        // Nobody grants what they do not hold: a key would otherwise read for its maker what their
+        // role does not let them.
+        else if (
+            ApiScopes.All.FirstOrDefault(s =>
+                scopes.Contains(s.Key) && !manager.Has(s.Permission)
+            ) is
+            { } beyond
+        )
+            errors["scopes"] =
+            [
+                $"You cannot grant {beyond.Key}: it needs {beyond.Permission}, which you do not hold.",
+            ];
 
         if (form.ExpiresOn < today)
             errors["expiresOn"] = ["A key cannot expire in the past."];
@@ -54,7 +67,6 @@ public static class Endpoint
         )
             return taken;
 
-        var manager = (await access.CurrentAsync(cancellationToken))!;
         var secret = ApiKey.NewSecret();
         var key = new ApiKey
         {

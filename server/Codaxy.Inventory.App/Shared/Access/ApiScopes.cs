@@ -1,7 +1,9 @@
 namespace Codaxy.Inventory.App.Shared.Access;
 
 /// <param name="Key">What a key stores and a v1 endpoint requires: <c>area.action</c>.</param>
-public sealed record ApiScope(string Key, string Name, string Description);
+/// <param name="Permission">What a person holds to make a key with it: the permission that lets them
+/// read in the application what the scope lets a key read.</param>
+public sealed record ApiScope(string Key, string Name, string Description, string Permission);
 
 /// <summary>
 /// What an API key may do: every scope a v1 endpoint checks, and nothing it does not. Apart from
@@ -19,7 +21,8 @@ public static class ApiScopes
         new(
             HoldingsRead,
             "Read holdings",
-            "What one person holds — devices, furniture, software and licenses — by their email."
+            "What one person holds — devices, furniture, software and licenses — by their email.",
+            Permissions.InventoryView
         ),
     ];
 

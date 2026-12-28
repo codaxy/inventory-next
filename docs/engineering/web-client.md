@@ -473,8 +473,8 @@ in advance.
 edited, so `:id` shows its name, prefix, status, what it may do, its dates and who made it, with
 **Revoke** in the header where a record's Edit is (`primary` on `recordPage`) — asked first, red, since
 there is no way back — and there is no `…/edit`. `new` is the form: a name, a tick per scope with what
-it allows beneath — the only scope ticked already — and how long it lasts, a picker of 30 days, 90
-(the start), a year, a date, never. **Saving shows the secret once, in a window with no way out but
+it allows beneath — the only scope ticked already, one the reader may not grant locked and saying
+so — and how long it lasts, a picker of 30 days, 90 (the start), a year, a date, never. **Saving shows the secret once, in a window with no way out but
 its own button** — not Escape, not the backdrop — with Copy beside it; the page returns to the list
 only when it closes. The window imports nothing from `src/api/`. Revoked and expired keys stay listed,
 flagged, as a deactivated user does.

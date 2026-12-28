@@ -23,6 +23,8 @@ export interface ApiScope {
     key: string;
     name: string;
     description: string;
+    /** The reader holds the permission behind it: nobody grants what they do not hold. */
+    grantable: boolean;
 }
 
 export interface ApiKeyForm {

@@ -14,6 +14,12 @@ public class ApiKeyTests
     }
 
     [Fact]
+    public void Every_scope_names_a_permission_the_catalogue_has()
+    {
+        Assert.All(ApiScopes.All, s => Assert.Contains(s.Permission, Permissions.Keys));
+    }
+
+    [Fact]
     public void A_secret_is_marked_long_and_never_the_same_twice()
     {
         var first = ApiKey.NewSecret();

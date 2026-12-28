@@ -153,8 +153,11 @@ email, so `UserAccess` finds no user behind it.
 **A key holds scopes, not a role** — `Shared/Access/ApiScopes`, a catalogue of its own beside the
 permissions, one entry: `holdings.read`. A key acting as a user would reach whatever a role grants,
 and a role's edit would change what an integration can do. **A key holds only the scopes ticked when
-it was made**, so an endpoint v1 gains later is closed to every key that exists. **A test enumerates
-every `/api/v1` endpoint** and fails on one without a scope from the catalogue, or with a permission.
+it was made**, so an endpoint v1 gains later is closed to every key that exists. **Nobody makes a key
+that reads what they cannot**: each scope names the permission that reads the same in the application —
+`holdings.read`, `inventory.view` — and is granted only by someone holding it, the subset rule turned
+on keys. Checked when the key is made: it keeps its scopes whatever becomes of its maker's role. **A
+test enumerates every `/api/v1` endpoint** and fails on one without a scope from the catalogue, or with a permission.
 
 **The secret is shown once and never stored**: `inv_` and 32 random bytes in base64url, answered by
 the create and by nothing after it; the row keeps its SHA-256 — unsalted and fast, since 256 random

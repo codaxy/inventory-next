@@ -1,4 +1,4 @@
-import { createFunctionalComponent, expr, hasValue } from "cx/ui";
+import { createFunctionalComponent, expr, falsy, hasValue } from "cx/ui";
 import { Button, Checkbox, Icon, PureContainer, Repeater } from "cx/widgets";
 
 import { mayEdit, permissions } from "../../../../access";
@@ -71,8 +71,17 @@ export default createFunctionalComponent(() => (
                                 <div class="api-key-scopes">
                                     <Repeater records={r.draft.scopes} recordAlias={scope} keyField="key">
                                         <div class="api-key-scope">
-                                            <Checkbox value={scope.checked} text={scope.name} />
+                                            <Checkbox
+                                                value={scope.checked}
+                                                text={scope.name}
+                                                disabled={falsy(scope.grantable)}
+                                            />
                                             <p class="editor-hint" text={scope.description} />
+                                            <p
+                                                class="editor-hint"
+                                                visible={falsy(scope.grantable)}
+                                                text="Your own role does not let you read this, so you cannot grant it."
+                                            />
                                         </div>
                                     </Repeater>
                                 </div>

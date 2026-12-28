@@ -9,10 +9,11 @@ using Codaxy.Inventory.Tests.Integration.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Created = Codaxy.Inventory.App.Administration.ApiKeys.Create.Endpoint.Response;
+using ScopeEntry = Codaxy.Inventory.App.Administration.ApiKeys.Scopes.Endpoint.Entry;
 
 namespace Codaxy.Inventory.Tests.Integration;
 
-public class ApiKeyTests(InventoryApplication app) : IClassFixture<InventoryApplication>
+public class ApiKeyTests(RoleApplication app) : IClassFixture<RoleApplication>
 {
     private const string Url = ApiKeyed.Url;
 
@@ -247,8 +248,30 @@ public class ApiKeyTests(InventoryApplication app) : IClassFixture<InventoryAppl
     [Fact]
     public async Task The_scopes_a_key_can_hold_are_the_catalogue()
     {
-        var scopes = await (await SystemAdmin()).GetFromJsonAsync<List<ApiScope>>($"{Url}/scopes");
+        var scopes = await (await SystemAdmin()).GetFromJsonAsync<List<ScopeEntry>>(
+            $"{Url}/scopes"
+        );
 
         Assert.Equal(ApiScopes.All.Select(s => s.Key), scopes!.Select(s => s.Key));
+        Assert.All(scopes!, s => Assert.True(s.Grantable));
+    }
+
+    [Fact]
+    public async Task Nobody_makes_a_key_that_reads_what_they_cannot()
+    {
+        await app.RoleAsync("Key keeper", Permissions.ApiKeysManage);
+        var client = await app.ClientAsync("key.keeper@codaxy.com", "Key keeper");
+
+        var scopes = await client.GetFromJsonAsync<List<ScopeEntry>>($"{Url}/scopes");
+        Assert.False(scopes!.Single(s => s.Key == ApiScopes.HoldingsRead).Grantable);
+
+        var refused = await client.PostAsJsonAsync($"{Url}/", Form("Reads beyond"));
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("\"scopes\"", await refused.Content.ReadAsStringAsync());
+
+        // The permission behind the scope is all that was missing, and applies on the next request.
+        await app.RoleAsync("Key keeper", Permissions.ApiKeysManage, Permissions.InventoryView);
+        var made = await client.PostAsJsonAsync($"{Url}/", Form("Reads as much"));
+        Assert.Equal(HttpStatusCode.Created, made.StatusCode);
     }
 }

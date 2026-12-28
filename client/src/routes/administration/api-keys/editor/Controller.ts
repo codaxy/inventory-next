@@ -56,7 +56,7 @@ export default class extends RecordController<ApiKeyDraft, ApiKeyItem, ApiKeyFor
             .catch(() => {});
     }
 
-    /** A new key's form as it opens: every scope to tick — the only one ticked — and 90 days. */
+    /** A new key's form as it opens: every scope to tick — an only one ticked, where grantable — and 90 days. */
     private async start() {
         this.shown = undefined;
         this.store.delete(m.record.key);
@@ -69,7 +69,7 @@ export default class extends RecordController<ApiKeyDraft, ApiKeyItem, ApiKeyFor
             if (this.store.get(m.record.id)) return;
             this.store.set(
                 m.record.draft.scopes,
-                scopes.map((s) => ({ ...s, checked: scopes.length === 1 })),
+                scopes.map((s) => ({ ...s, checked: scopes.length === 1 && s.grantable })),
             );
             // Where the form starts, not an edit to ask about on leaving.
             this.rebase();
