@@ -85,7 +85,9 @@ export default class extends RecordController<ApiKeyDraft, ApiKeyItem, ApiKeyFor
         const confirmed = await confirm({
             title: "Revoke this API key?",
             message:
-                "Whatever calls the API with it is refused from its next request. A revoked key cannot be restored: a new one is made.",
+                this.shown?.status === "expired"
+                    ? "It has expired, so nothing calls the API with it. Revoking frees its name for a new key, and cannot be undone."
+                    : "Whatever calls the API with it is refused from its next request. A revoked key cannot be restored: a new one is made.",
             confirmText: "Revoke key",
             cancelText: "Keep key",
             danger: true,

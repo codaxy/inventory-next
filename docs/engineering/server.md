@@ -147,12 +147,16 @@ only its item, and takes its section's permission from its method: a read `view`
 **What other applications call is `/api/v1`, a folder at the top, `V1/`**, mapped by
 `MapInventoryApiV1` beside `MapInventoryApi` and behind API keys and scopes (see
 [auth.md](auth.md)): a group per resource takes its scope with `RequireScope`. **Its records are its
-own**, mapped by hand from what the screens' queries answer — a screen's record changes with the
-screen, v1's only with a new version, so a field a page gains never reaches a caller by accident and
-one it drops never breaks one. `POST /api/v1/holdings/query` answers what one person holds, by email:
-their own page's devices, furniture, seats and licenses (`Mine.ThingsAsync`), with the date behind a
-standing where the page shows a pill's words, its type's icon as a key the caller draws its own
-glyph for, and without the information register. **A `POST`
+own**, mapped by hand from what the screens' queries answer, so a field a page gains never reaches a
+caller by accident and one it drops never breaks one. **That fixes a record's fields, not its
+values**: `POST /api/v1/holdings/query` answers what one person holds, by email, from their own
+page's cards (`Mine.ThingsAsync`) — devices, furniture, seats and licenses, without the information
+register — so a title, a subtitle and a standing are worded as the page words them and change with
+it, and `soon` follows the dashboard's windows ahead, a setting. A caller shows them and decides
+nothing by them. **Where v1 and the page must differ, the card carries a field for v1 alone**, kept
+from the page's JSON: the date behind a standing where the page shows a pill's words, and a thing's
+place always, where the page drops it while everything is in one place. Its type's icon is a key
+the caller draws its own glyph for. **A `POST`
 although it reads**: an address in a URL lands in every proxy's access log. **An address nobody is
 kept under answers `200` and no person**, never `404`, which is what a wrong address of the API
 answers; the caller has to tell the two apart. Whether the person may sign in is not asked: the scope

@@ -166,7 +166,8 @@ characters, to tell keys apart on screen. Sent as `Authorization: Bearer`.
 
 **A key is revoked, never edited or deleted** — a wrong key is revoked and made again, and its row
 stays as the record of what once had access. A name is unique among the keys not revoked, so the
-replacement takes it. **It works through its last day**, the server's UTC date, as a license does; no
+replacement takes it. **An expired key is still not revoked**: it holds its name until it is, so
+revoking is offered on every key that is not. **It works through its last day**, the server's UTC date, as a license does; no
 date, it never expires. Read from the database on every request, uncached: revoking applies on the
 next.
 

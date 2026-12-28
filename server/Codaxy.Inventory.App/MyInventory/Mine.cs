@@ -34,6 +34,8 @@ public sealed record Warning(string Kind, Guid Id, string Name, DateOnly Date, s
 /// <param name="Expired">When a subscription expired, for the pill's words: "3 Nov 2025".</param>
 /// <param name="Ends">The date behind <paramref name="Status"/> — a device's warranty, a
 /// subscription's expiry — for v1, which answers dates; the page is sent the pill's words instead.</param>
+/// <param name="Location">Where it is, whatever the others' places — for v1, whose caller decides
+/// what to show; the page is sent <paramref name="Place"/>.</param>
 public sealed record Thing(
     string Kind,
     Guid Id,
@@ -49,7 +51,8 @@ public sealed record Thing(
     string? Icon = null,
     string? Place = null,
     string? Expired = null,
-    [property: System.Text.Json.Serialization.JsonIgnore] DateOnly? Ends = null
+    [property: System.Text.Json.Serialization.JsonIgnore] DateOnly? Ends = null,
+    [property: System.Text.Json.Serialization.JsonIgnore] string? Location = null
 );
 
 /// <summary>
@@ -304,7 +307,8 @@ internal static class Mine
                     d.Gone,
                     d.Icon,
                     Blank(d.Place),
-                    Ends: d.Warranty
+                    Ends: d.Warranty,
+                    Location: Blank(d.Place)
                 );
             })
             // Written off or sold last: still theirs on paper, no longer in their hands.
@@ -329,7 +333,8 @@ internal static class Mine
                 null,
                 f.Gone,
                 f.Icon,
-                Blank(f.Place)
+                Blank(f.Place),
+                Location: Blank(f.Place)
             ))
             .OrderBy(t => t.Gone is not null)
             .ThenBy(t => t.Title)

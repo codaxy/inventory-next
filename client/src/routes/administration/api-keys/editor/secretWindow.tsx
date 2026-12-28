@@ -9,7 +9,7 @@ interface Props {
 }
 
 interface WindowModel {
-    w: { copied: boolean };
+    w: { copied: boolean; failed: boolean };
 }
 const wm = createModel<WindowModel>();
 
@@ -28,11 +28,18 @@ export const showSecret = createHotPromiseWindowFactoryWithProps<Props, void>(
 
             class SecretController extends Controller {
                 onInit() {
-                    this.store.init(wm.w, { copied: false });
+                    this.store.init(wm.w, { copied: false, failed: false });
                 }
 
+                /** A browser may refuse the clipboard — no permission, no secure context — and says so only by failing. */
                 async copy() {
-                    await navigator.clipboard.writeText(secret);
+                    try {
+                        await navigator.clipboard.writeText(secret);
+                    } catch {
+                        this.store.set(wm.w.failed, true);
+                        return;
+                    }
+                    this.store.set(wm.w.failed, false);
                     this.store.set(wm.w.copied, true);
                     setTimeout(() => this.store.set(wm.w.copied, false), copiedFor);
                 }
@@ -54,6 +61,12 @@ export const showSecret = createHotPromiseWindowFactoryWithProps<Props, void>(
                             text={`This is the only time the key for ${name} is shown. Inventory keeps no copy: a key that is lost is revoked and made again.`}
                         />
                         <code class="secret-value" text={secret} />
+                        <p
+                            class="secret-failed"
+                            visible={wm.w.failed}
+                            attrs={{ role: "alert" }}
+                            text="The browser did not allow copying. Select the key above and copy it by hand."
+                        />
                         <div putInto="footer" class="confirm-footer">
                             <Button
                                 mod="hollow"

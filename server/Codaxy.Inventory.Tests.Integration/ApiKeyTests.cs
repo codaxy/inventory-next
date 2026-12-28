@@ -160,6 +160,28 @@ public class ApiKeyTests(RoleApplication app) : IClassFixture<RoleApplication>
     }
 
     [Fact]
+    public async Task An_expired_key_holds_its_name_until_it_is_revoked()
+    {
+        var client = await SystemAdmin();
+        await app.RawKeyAsync("Lapsed", Today.AddDays(-1), ApiScopes.HoldingsRead);
+
+        var taken = await client.PostAsJsonAsync($"{Url}/", Form("Lapsed"));
+        Assert.Equal(HttpStatusCode.BadRequest, taken.StatusCode);
+
+        var expired = Assert.Single(
+            (
+                await client.GetFromJsonAsync<Page<ApiKeyItem>>($"{Url}/?q=Lapsed&status=expired")
+            )!.Items
+        );
+        var revoked = await client.PostAsync($"{Url}/{expired.Id}/revoke", null);
+        Assert.Equal(HttpStatusCode.OK, revoked.StatusCode);
+        Assert.Equal("revoked", (await revoked.Content.ReadFromJsonAsync<ApiKeyItem>())!.Status);
+
+        var again = await client.PostAsJsonAsync($"{Url}/", Form("Lapsed"));
+        Assert.Equal(HttpStatusCode.Created, again.StatusCode);
+    }
+
+    [Fact]
     public async Task Revoking_says_who_and_when_and_cannot_be_done_twice()
     {
         var client = await SystemAdmin();

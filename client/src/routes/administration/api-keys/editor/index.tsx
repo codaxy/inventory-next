@@ -23,7 +23,7 @@ const revocable = expr(
     r.viewing,
     $app.url,
     permissions,
-    (key, viewing, url, held) => !!key && !!viewing && key.active && mayEdit(url, held),
+    (key, viewing, url, held) => !!key && !!viewing && key.revocable && mayEdit(url, held),
 );
 
 /** A label over a value, for the read-only page. */

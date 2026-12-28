@@ -46,7 +46,8 @@ public static class Endpoint
     /// furniture whose type has one. A caller draws its own glyph for the key, and a generic one
     /// for a key it does not know: the set grows.</param>
     /// <param name="Gone">Where it went, written off or sold; it is still recorded as theirs.</param>
-    /// <param name="Place">Where it is, only while their things are in more than one place.</param>
+    /// <param name="Place">Where a device or a piece of furniture is, wherever their other things
+    /// are; none where no place is recorded or it is gone.</param>
     public sealed record Item(
         string Kind,
         Guid Id,
@@ -128,7 +129,7 @@ public static class Endpoint
             thing.Status,
             thing.Ends,
             thing.Gone,
-            thing.Place,
+            thing.Location,
             thing.Icon
         );
 }

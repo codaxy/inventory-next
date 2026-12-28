@@ -21,6 +21,13 @@
     user-select: all;
 }
 
+// Copy refused by the browser: said under the secret, in the colour of a field's error.
+.secret-failed {
+    margin: 0.5rem 0 0;
+    font-size: 12.5px;
+    color: var(--color-danger-text);
+}
+
 // What a key may do: a tick per scope, what it allows beneath its name.
 .api-key-scopes {
     display: grid;

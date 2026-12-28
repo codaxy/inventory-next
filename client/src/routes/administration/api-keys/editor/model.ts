@@ -28,6 +28,8 @@ export interface ApiKeyFacts {
     /** "Active", "Expired" or "Revoked". */
     status: string;
     active: boolean;
+    /** Not yet revoked: an expired key holds its name until it is. */
+    revocable: boolean;
     created: string;
     lastUsed: string;
     /** When and by whom; absent unless revoked. */
@@ -86,6 +88,7 @@ export const toFacts = (k: ApiKeyItem, names: Record<string, string>): ApiKeyFac
     expires: k.expiresOn ? day(k.expiresOn) : "Never",
     status: statusText[k.status],
     active: k.status === "active",
+    revocable: k.status !== "revoked",
     created: `${formatDateTime(new Date(k.createdAt))} by ${k.createdBy}`,
     lastUsed: k.lastUsedOn ? day(k.lastUsedOn) : "Never",
     revoked: k.revokedAt

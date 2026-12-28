@@ -70,6 +70,26 @@ public class V1HoldingsTests(MyInventoryApplication app) : IClassFixture<MyInven
     }
 
     [Fact]
+    public async Task A_thing_says_where_it_is_even_when_everything_is_in_one_place()
+    {
+        var mias = await (
+            await Ask(await Keyed("Reads places"), MyInventoryApplication.Mia)
+        ).Content.ReadFromJsonAsync<Response>();
+        string? Place(Guid id) => mias!.Devices.Single(d => d.Id == id).Place;
+
+        Assert.Equal(("Office", "Home"), (Place(app.Laptop), Place(app.Monitor)));
+        // Nowhere recorded, and a disposal location, are no place.
+        Assert.Null(Place(app.Tablet));
+        Assert.Null(Place(app.WrittenOff));
+
+        // Her page leaves the place off her one device; a caller is told it.
+        var umas = await (
+            await Ask(await Keyed("Reads one place"), MyInventoryApplication.Uma)
+        ).Content.ReadFromJsonAsync<Response>();
+        Assert.Equal("Office", Assert.Single(umas!.Devices).Place);
+    }
+
+    [Fact]
     public async Task The_information_register_is_not_part_of_it()
     {
         var body = await (
