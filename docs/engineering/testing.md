@@ -99,6 +99,8 @@ A percentage rewards testing what is easy to test. These are covered whatever th
   it leaves both exercised by nothing while every other test passes.
 - **Every `/api` endpoint requires a permission from the catalogue**, but for a named few that any
   caller may reach. A forgotten one means "everyone signed in", which every other test passes.
+- **Every `/api/v1` endpoint requires a scope from its catalogue** and no permission, and **the two
+  walls hold**: a session opens no v1 endpoint, a key no other. Either gap passes every other test.
 - **Every state transition endpoint**, in both directions, including the one that undoes.
 - **Every paged list**, at the boundaries: the first page, the last, past the last, and the page size
   refused as too large.

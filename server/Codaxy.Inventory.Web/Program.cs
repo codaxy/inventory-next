@@ -47,6 +47,7 @@ app.MapHealthChecks("/health/ready");
 app.MapAuth();
 app.MapVersion();
 app.MapInventoryApi();
+app.MapInventoryApiV1();
 
 // Every path the client routes to returns the shell. An unknown /api path is a 404, not the shell:
 // served the page, a fetch fails parsing HTML as JSON and says nothing about the missing route.

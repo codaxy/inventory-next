@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using Codaxy.Inventory.App.Administration.ApiKeys;
 using Codaxy.Inventory.App.Administration.Users;
 using Codaxy.Inventory.App.Shared.Access;
 using Codaxy.Inventory.Web.Auth;
+using Codaxy.Inventory.Web.Auth.ApiKeys;
 using Codaxy.Inventory.Web.Auth.OneTimeCodes;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -20,6 +22,7 @@ public static class AuthenticationSetup
         services.AddSingleton<IOneTimeCodeStore, InMemoryOneTimeCodeStore>();
         services.AddScoped<SignInPolicy>();
         services.AddScoped<UserAccess>();
+        services.AddScoped<ApiKeyAccess>();
         services.AddScoped<IAuthorizationHandler, PermissionHandler>();
 
         // A policy per permission in the catalogue, and none for anything else: an endpoint naming a
@@ -34,10 +37,28 @@ public static class AuthenticationSetup
                         .AddRequirements(new PermissionRequirement(permission.Key))
             );
 
+        // A policy per scope, answered by the key's scheme alone: on a v1 endpoint the session's
+        // cookie is not read at all, so being signed in opens nothing there.
+        foreach (var scope in ApiScopes.All)
+            authorization.AddPolicy(
+                ApiScopePolicy.For(scope.Key),
+                policy =>
+                    policy
+                        .AddAuthenticationSchemes(ApiScopePolicy.Scheme)
+                        .RequireAuthenticatedUser()
+                        .RequireClaim(ApiScopePolicy.Claim, scope.Key)
+            );
+
+        // The cookie stays the default scheme, so a key is read only where a policy names its
+        // scheme: every other endpoint never sees one, and a key opens none of them.
         var authentication = services
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(ConfigureSessionCookie)
-            .AddCookie(AuthEndpoints.ExternalScheme);
+            .AddCookie(AuthEndpoints.ExternalScheme)
+            .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(
+                ApiScopePolicy.Scheme,
+                null
+            );
 
         var google = configuration.GetSection(AuthOptions.Section).GetSection("Google");
 

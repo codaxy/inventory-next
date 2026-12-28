@@ -1,6 +1,7 @@
 ﻿#nullable disable
 
 using System.Linq;
+using Codaxy.Inventory.App.Administration.ApiKeys;
 using Codaxy.Inventory.App.Administration.Roles;
 using Codaxy.Inventory.App.Administration.Users;
 using Codaxy.Inventory.App.Company.Clients;
@@ -105,6 +106,8 @@ public class InventoryContext : DbContext
     public DbSet<AppUser> AppUsers => Set<AppUser>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+    public DbSet<ApiKeyScope> ApiKeyScopes => Set<ApiKeyScope>();
 
     public DbSet<Setting> Settings => Set<Setting>();
 

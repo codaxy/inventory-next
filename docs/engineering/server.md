@@ -144,6 +144,20 @@ beside `MapAuth`, and each section's behind its permissions (see [auth.md](auth.
 `Endpoints` its group beneath `/api`, named after its URL, and its use cases. A new use case touches
 only its item, and takes its section's permission from its method: a read `view`, a write `edit`.
 
+**What other applications call is `/api/v1`, a folder at the top, `V1/`**, mapped by
+`MapInventoryApiV1` beside `MapInventoryApi` and behind API keys and scopes (see
+[auth.md](auth.md)): a group per resource takes its scope with `RequireScope`. **Its records are its
+own**, mapped by hand from what the screens' queries answer — a screen's record changes with the
+screen, v1's only with a new version, so a field a page gains never reaches a caller by accident and
+one it drops never breaks one. `POST /api/v1/holdings/query` answers what one person holds, by email:
+their own page's devices, furniture, seats and licenses (`Mine.ThingsAsync`), with the date behind a
+standing where the page shows a pill's words, its type's icon as a key the caller draws its own
+glyph for, and without the information register. **A `POST`
+although it reads**: an address in a URL lands in every proxy's access log. **An address nobody is
+kept under answers `200` and no person**, never `404`, which is what a wrong address of the API
+answers; the caller has to tell the two apart. Whether the person may sign in is not asked: the scope
+is what allows the read.
+
 **An asset is written through `Shared/Assets/AssetWrites`**: the inventory number taken from
 `Sequence`, the asset type found by its seeded name on the server, the importance computed, and
 `LastModified` set by the server to the microsecond PostgreSQL keeps. **Every asset's form carries the

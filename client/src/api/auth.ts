@@ -13,6 +13,7 @@ export type Permission =
     | "server_log.view"
     | "users.manage"
     | "roles.manage"
+    | "api_keys.manage"
     | "settings.manage";
 
 export interface CurrentUser {

@@ -18,6 +18,9 @@ public static class Permissions
     public const string UsersManage = "users.manage";
     public const string RolesManage = "roles.manage";
 
+    /// <summary>The keys other applications call v1 with.</summary>
+    public const string ApiKeysManage = "api_keys.manage";
+
     /// <summary>The application's settings, which apply to everyone.</summary>
     public const string SettingsManage = "settings.manage";
 
@@ -39,6 +42,12 @@ public static class Permissions
         ),
         new(UsersManage, "Users", "Manage", "Add users, give them roles, deactivate them."),
         new(RolesManage, "Roles", "Manage", "Define roles and what they grant."),
+        new(
+            ApiKeysManage,
+            "API keys",
+            "Manage",
+            "Issue and revoke the keys other applications read the inventory with."
+        ),
         new(
             SettingsManage,
             "Settings",

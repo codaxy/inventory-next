@@ -469,8 +469,18 @@ which promises the switch will be turned on; under a "No" none, since it means t
 Not shown off and locked then: that read as the person being left out, and kept anyone from deciding
 in advance.
 
+**Administration → API keys is a list and a page per key, and the page is facts**: a key is never
+edited, so `:id` shows its name, prefix, status, what it may do, its dates and who made it, with
+**Revoke** in the header where a record's Edit is (`primary` on `recordPage`) — asked first, red, since
+there is no way back — and there is no `…/edit`. `new` is the form: a name, a tick per scope with what
+it allows beneath — the only scope ticked already — and how long it lasts, a picker of 30 days, 90
+(the start), a year, a date, never. **Saving shows the secret once, in a window with no way out but
+its own button** — not Escape, not the backdrop — with Copy beside it; the page returns to the list
+only when it closes. The window imports nothing from `src/api/`. Revoked and expired keys stay listed,
+flagged, as a deactivated user does.
+
 **A role's permissions are a row per area**, the catalogue's names in the menu's order — Inventory,
-then Administration's Users, Roles, Settings, Audit log, Server log, so the two read alike: View and Edit ticks side by side in two fixed columns, an area with one
+then Administration's Users, Roles, API keys, Settings, Audit log, Server log, so the two read alike: View and Edit ticks side by side in two fixed columns, an area with one
 permission — the Audit log's View, Users' Manage — under the first. Ticking Edit ticks View and locks it until Edit is cleared; a permission the
 reader does not hold cannot be ticked. In view the row says what it grants in words, "View, Edit" or a
 dash. The page loads the role only once the catalogue (`/api/administration/roles/catalogue`) is in,

@@ -23,6 +23,8 @@ import ServerLog from "./administration/server-log";
 import Roles from "./administration/roles";
 import Settings from "./administration/settings";
 import RoleEditor from "./administration/roles/editor";
+import ApiKeys from "./administration/api-keys";
+import ApiKeyEditor from "./administration/api-keys/editor";
 import Users from "./administration/users";
 import UserEditor from "./administration/users/editor";
 import ElectronicDevices from "./electronic-devices";
@@ -66,6 +68,7 @@ const screens: Record<string, any> = {
     "~/administration/server-log": ServerLog,
     "~/administration/users": Users,
     "~/administration/roles": Roles,
+    "~/administration/api-keys": ApiKeys,
     "~/administration/settings": Settings,
     "~/company/clients": Clients,
     "~/company/locations": Locations,
@@ -139,6 +142,10 @@ export default (
                     </Route>
                     <Route route="~/administration/roles/:id" url={$app.url}>
                         <RoleEditor />
+                    </Route>
+                    {/* No `…/edit`: a key is never edited. */}
+                    <Route route="~/administration/api-keys/:id" url={$app.url}>
+                        <ApiKeyEditor />
                     </Route>
                     <Route route="~/administration/users/:id/edit" url={$app.url}>
                         <UserEditor />

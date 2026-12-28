@@ -23,4 +23,16 @@ public static class InventoryApi
         MyInventory.Endpoints.Map(api);
         Shared.Documents.Settings.Endpoint.Map(api);
     }
+
+    /// <summary>
+    /// What other applications call, under <c>/api/v1</c>, every endpoint behind an API key and a
+    /// scope. Apart from the group above on purpose: a session opens nothing here, and a key nothing
+    /// there.
+    /// </summary>
+    public static void MapInventoryApiV1(this IEndpointRouteBuilder app)
+    {
+        var v1 = app.MapGroup("/api/v1");
+
+        V1.Holdings.Endpoints.Map(v1);
+    }
 }

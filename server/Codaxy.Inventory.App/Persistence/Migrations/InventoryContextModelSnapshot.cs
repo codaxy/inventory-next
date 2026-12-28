@@ -22,6 +22,95 @@ namespace Codaxy.Inventory.App.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Codaxy.Inventory.App.Administration.ApiKeys.ApiKey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("ExpiresOn")
+                        .HasColumnType("date")
+                        .HasColumnName("expires_on");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("hash");
+
+                    b.Property<DateOnly?>("LastUsedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("last_used_on");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("prefix");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("RevokedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("revoked_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_api_key");
+
+                    b.HasIndex("Hash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_api_key_hash");
+
+                    b.ToTable("api_key", (string)null);
+                });
+
+            modelBuilder.Entity("Codaxy.Inventory.App.Administration.ApiKeys.ApiKeyScope", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ApiKeyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("api_key_id");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("scope");
+
+                    b.HasKey("Id")
+                        .HasName("pk_api_key_scope");
+
+                    b.HasIndex("ApiKeyId", "Scope")
+                        .IsUnique()
+                        .HasDatabaseName("ix_api_key_scope_api_key_id_scope");
+
+                    b.ToTable("api_key_scope", (string)null);
+                });
+
             modelBuilder.Entity("Codaxy.Inventory.App.Administration.Roles.Role", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1784,6 +1873,16 @@ namespace Codaxy.Inventory.App.Persistence.Migrations
                     b.ToTable("volume_type", (string)null);
                 });
 
+            modelBuilder.Entity("Codaxy.Inventory.App.Administration.ApiKeys.ApiKeyScope", b =>
+                {
+                    b.HasOne("Codaxy.Inventory.App.Administration.ApiKeys.ApiKey", null)
+                        .WithMany("Scopes")
+                        .HasForeignKey("ApiKeyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_api_key_scope_api_key_api_key_id");
+                });
+
             modelBuilder.Entity("Codaxy.Inventory.App.Administration.Roles.RolePermission", b =>
                 {
                     b.HasOne("Codaxy.Inventory.App.Administration.Roles.Role", null)
@@ -2350,6 +2449,11 @@ namespace Codaxy.Inventory.App.Persistence.Migrations
                     b.Navigation("SoftwareOrService");
 
                     b.Navigation("VolumeType");
+                });
+
+            modelBuilder.Entity("Codaxy.Inventory.App.Administration.ApiKeys.ApiKey", b =>
+                {
+                    b.Navigation("Scopes");
                 });
 
             modelBuilder.Entity("Codaxy.Inventory.App.Administration.Roles.Role", b =>

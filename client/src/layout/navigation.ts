@@ -165,6 +165,14 @@ export const navigation: NavSection[] = [
                 edit: "roles.manage",
             },
             {
+                label: "API keys",
+                title: "API keys",
+                href: "~/administration/api-keys",
+                icon: "apiKeys",
+                view: "api_keys.manage",
+                edit: "api_keys.manage",
+            },
+            {
                 label: "Settings",
                 title: "Settings",
                 href: "~/administration/settings",

@@ -51,7 +51,7 @@ The application allocates the id rather than letting the database default it, wh
 asset and its subtype row share one key before either is inserted.
 
 Besides the primary keys, `Asset.InventoryNumber`, a user's email, a role's name, a role's permission,
-a setting's key, an expiry alert's asset, date and stage, and a person's email — by `email_key`,
+an API key's hash, a key's scope, a setting's key, an expiry alert's asset, date and stage, and a person's email — by `email_key`,
 `lower(trim(email))` computed and stored by the database, since EF cannot index an expression — are
 the only unique constraints in the database. Names in the codebooks and the company's records are not
 unique: whether two vendors may share one is a product question nobody has answered, so the schema
@@ -118,6 +118,11 @@ which only repeats the others; `DateOnly` as `yyyy-MM-dd`; non-ASCII written as 
 **The user is read when the save happens**, through `ICurrentUser`, which the host implements from the
 request in progress. The interceptor is a singleton and knows nothing of HTTP; a save outside a
 request records `system`.
+
+**A key's last use is written outside it**: `ApiKey.LastUsedOn`, a day, set once a day per key by
+`ExecuteUpdate`, which the interceptor does not see — a tracked save would log a change nobody made
+for every day a key is used. Everything else about a key is audited, its hash included: the hash of
+256 random bits opens nothing, and the secret never reaches an entity.
 
 **What it cannot record**: a link table's rows — `ElectronicDeviceTypeElectronicDeviceTag` and the
 like have a composite key and no id, so tagging a type leaves no trace — and

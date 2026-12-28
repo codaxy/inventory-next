@@ -1,5 +1,6 @@
 import {
     LaptopIcon,
+    Key01Icon,
     BoxIcon,
     MailSend01Icon,
     Settings01Icon,
@@ -129,6 +130,8 @@ const navIcons = {
     locations: Location01Icon,
     users: UserLock01Icon,
     roles: UserShield01Icon,
+    apiKeys: Key01Icon,
+    revoke: CancelCircleIcon,
     settings: Settings01Icon,
     auditLog: HistoryIcon,
     history: HistoryIcon,

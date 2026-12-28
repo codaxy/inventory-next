@@ -33,6 +33,8 @@ interface RecordPage {
     deletable?: boolean;
     /** Whether this record may be changed by the reader, beyond the section's edit: a user whose role grants more may not. */
     changeable?: AccessorChain<boolean | undefined>;
+    /** The header's primary action in place of Edit, for a record never edited: a key's Revoke. */
+    primary?: any;
 }
 
 /** A record's page is outlined (`record-loading`) while the record it shows in view is on the way. */
@@ -127,18 +129,21 @@ export function recordPage(o: RecordPage) {
                         </h1>
                         {recordTitle(r.title, r.number)}
                         <div class="editor-heading-actions" visible={r.viewing}>
+                            {o.primary ?? null}
                             <LinkButton
                                 mod="primary"
                                 href={expr(r.id, (id) => `${o.path}/${id}/edit`)}
                                 visible={
-                                    o.changeable
-                                        ? expr(
-                                              $app.url,
-                                              permissions,
-                                              o.changeable,
-                                              (url, held, c) => mayEdit(url, held) && c !== false,
-                                          )
-                                        : canEdit
+                                    o.primary
+                                        ? false
+                                        : o.changeable
+                                          ? expr(
+                                                $app.url,
+                                                permissions,
+                                                o.changeable,
+                                                (url, held, c) => mayEdit(url, held) && c !== false,
+                                            )
+                                          : canEdit
                                 }
                                 attrs={{ "aria-label": "Edit", title: "Edit" }}
                             >

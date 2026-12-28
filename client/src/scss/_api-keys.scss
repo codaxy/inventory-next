@@ -1,0 +1,32 @@
+// A new key's secret, shown once: wide enough that the 47 characters wrap at most once, in the
+// system monospace so every character is told from its neighbour, and selectable as a whole.
+
+.cxb-window.confirm-window.secret-window {
+    width: min(32rem, calc(100vw - 2rem));
+}
+
+.secret-value {
+    display: block;
+    margin-top: 0.875rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-raised);
+    color: var(--color-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    // A secret has nowhere to break.
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+// What a key may do: a tick per scope, what it allows beneath its name.
+.api-key-scopes {
+    display: grid;
+    gap: 0.625rem;
+}
+
+.api-key-scope .editor-hint {
+    margin: 0.125rem 0 0 1.75rem;
+}

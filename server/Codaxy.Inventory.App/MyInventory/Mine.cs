@@ -32,6 +32,8 @@ public sealed record Warning(string Kind, Guid Id, string Name, DateOnly Date, s
 /// <param name="Place">Where a device or a piece of furniture is, only while their things are in more
 /// than one place: the same name on every card says nothing.</param>
 /// <param name="Expired">When a subscription expired, for the pill's words: "3 Nov 2025".</param>
+/// <param name="Ends">The date behind <paramref name="Status"/> — a device's warranty, a
+/// subscription's expiry — for v1, which answers dates; the page is sent the pill's words instead.</param>
 public sealed record Thing(
     string Kind,
     Guid Id,
@@ -46,7 +48,8 @@ public sealed record Thing(
     string? Gone = null,
     string? Icon = null,
     string? Place = null,
-    string? Expired = null
+    string? Expired = null,
+    [property: System.Text.Json.Serialization.JsonIgnore] DateOnly? Ends = null
 );
 
 /// <summary>
@@ -300,7 +303,8 @@ internal static class Mine
                     d.Gone is null ? text : null,
                     d.Gone,
                     d.Icon,
-                    Blank(d.Place)
+                    Blank(d.Place),
+                    Ends: d.Warranty
                 );
             })
             // Written off or sold last: still theirs on paper, no longer in their hands.
@@ -384,7 +388,8 @@ internal static class Mine
                     shown ? status : null,
                     shown ? text : null,
                     gone,
-                    Expired: shown ? expired : null
+                    Expired: shown ? expired : null,
+                    Ends: s.Ends
                 );
             })
             .OrderBy(t => t.Gone is not null)
@@ -414,7 +419,8 @@ internal static class Mine
                     null,
                     status,
                     text,
-                    Expired: expired
+                    Expired: expired,
+                    Ends: l.Ends
                 );
             })
             .OrderBy(t => t.Title)

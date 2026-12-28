@@ -646,6 +646,17 @@
     }
 }
 
+// API keys: on a phone the name and when it expires; from `md` its prefix, expiry, last use and maker.
+.api-key-columns {
+    grid-template-columns: minmax(0, 1fr);
+
+    @media (min-width: 768px) {
+        grid-template-columns:
+            minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr)
+            minmax(0, 1.4fr);
+    }
+}
+
 // Roles: on a phone the name and the users; from `md` the description between them.
 .role-columns {
     grid-template-columns: minmax(0, 1fr);

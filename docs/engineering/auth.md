@@ -74,8 +74,8 @@ deny list, both kept in the application. A deployment moving from one names its 
 **The code checks a permission, never a role; a role is a named set of permissions; a user holds
 one.** The catalogue is `Shared/Access/Permissions`, **coarse, as the application is used**:
 `inventory.view` and `inventory.edit` — every section and the dashboard; nobody views or edits part of
-the inventory and not the rest — then `users.manage`, `roles.manage`, `settings.manage`,
-`audit_log.view` and `server_log.view`, in the menu's order. **A permission nothing checks is not in it.** Each names what a screen groups it
+the inventory and not the rest — then `users.manage`, `roles.manage`, `api_keys.manage`,
+`settings.manage`, `audit_log.view` and `server_log.view`, in the menu's order. **A permission nothing checks is not in it.** Each names what a screen groups it
 under, so a view and its edit are ticked side by side. **The audit log is apart from the inventory**:
 it holds who changed what, and deleted records whole, which seeing every record does not.
 
@@ -89,7 +89,8 @@ Roles and Settings items need `users.manage`, `roles.manage` and `settings.manag
 since who has access, and to what, is as much the job as changing it.
 The host registers a policy per catalogue entry and none for anything else, so a key outside it fails
 the request. **A test enumerates every `/api` endpoint** and fails on one without a catalogue
-permission, apart from `/api/version`, `/api/auth/*` and the documents' settings.
+permission, apart from `/api/version`, `/api/auth/*`, the documents' settings and `/api/v1`, which has
+the mirror rule (see [API keys](#api-keys)).
 
 **Roles are rows**: `role` and `role_permission`, which has an id of its own so the audit log records a
 permission granted or revoked. Three are built in and found by name, which therefore never changes:
@@ -140,6 +141,43 @@ changes their own user but its name**, and the last active System Admin keeps th
 active. Checked on the server; the screens offer only what passes. The checks take no lock: two System
 Admins demoting each other at once can both pass. The way back is SQL — set a row of `app_user` to
 System Admin's `role_id` and `is_active`.
+
+## API keys
+
+**Another application calls `/api/v1` with a key, and a key opens nothing else.** Two walls, both
+tested: `/api/v1` is mapped beside the session's group, each endpoint behind a policy that names the
+`ApiKey` scheme alone, so a session's cookie is not read there and a System Admin signed in gets `401`;
+the cookie stays the default scheme, so everywhere else a key is never read. Its principal carries no
+email, so `UserAccess` finds no user behind it.
+
+**A key holds scopes, not a role** — `Shared/Access/ApiScopes`, a catalogue of its own beside the
+permissions, one entry: `holdings.read`. A key acting as a user would reach whatever a role grants,
+and a role's edit would change what an integration can do. **A key holds only the scopes ticked when
+it was made**, so an endpoint v1 gains later is closed to every key that exists. **A test enumerates
+every `/api/v1` endpoint** and fails on one without a scope from the catalogue, or with a permission.
+
+**The secret is shown once and never stored**: `inv_` and 32 random bytes in base64url, answered by
+the create and by nothing after it; the row keeps its SHA-256 — unsalted and fast, since 256 random
+bits leave nothing to guess and the key is found by its hash on every request — and its first nine
+characters, to tell keys apart on screen. Sent as `Authorization: Bearer`.
+
+**A key is revoked, never edited or deleted** — a wrong key is revoked and made again, and its row
+stays as the record of what once had access. A name is unique among the keys not revoked, so the
+replacement takes it. **It works through its last day**, the server's UTC date, as a license does; no
+date, it never expires. Read from the database on every request, uncached: revoking applies on the
+next.
+
+**Unknown, revoked and expired answer one `401`**: which it is tells whoever holds a stolen key
+something, and the owner reads it under Administration → API keys. A key without the endpoint's scope
+is `403`.
+
+**Keys are managed with `api_keys.manage`**, to read as to write, which System Admin holds by default
+and no other built-in role: a key reads people's holdings by address, so issuing one is not
+administration's everyday work.
+
+**Not rate limited**: the secret cannot be guessed, and a limit does not stop a leaked key reading —
+revoking does. **No alert before a key lapses**: the list shows the date, and a lapsed key fails its
+caller quietly.
 
 ## Google
 
@@ -206,6 +244,10 @@ Both are configured rather than compiled in, because the right numbers depend on
 behind one address — which the application cannot know.
 
 ## Traps
+
+**A v1 save would be audited as `system`**: a key's principal has no email claim, which is what
+`ICurrentUser` reads, and system saves are left out of the log by default. v1 only reads; its first
+write names the key to `ICurrentUser` first.
 
 **The caller limit counts addresses, not people.** Everyone behind one office address shares a
 partition, so the permit count has to allow for however many that is; and everyone on their own
